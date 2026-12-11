@@ -46,18 +46,18 @@
 <div class="wrap">
   <div class="mono m">$ verify --show</div>
   <h1 class="big"><span class="g">RUN</span> OR <span class="r">RUG</span> · PROOF</h1>
-  <p style="font-size:19px;max-width:760px">Every player and every chart on the show comes from the Solana blockchain. Nobody, the host included, can pick them or know them in advance. Don't take our word for it: check any show below.</p>
+  <p style="font-size:19px;max-width:760px">Every player and every chart on my show comes from the Solana blockchain. I can't pick them and I can't know them in advance. Don't take my word for it: check any show below. <span class="m">· AbdiCenat</span></p>
 
   <div class="box">
     <div class="tag">how_it_works</div>
     <ol class="steps">
-      <li><b>Lock.</b> When the host presses a button, the game locks what's needed (the list of players in the draw, or the round) and shows the current Solana slot on stream.</li>
-      <li><b>Future block.</b> The result comes from the first Solana block at or after <b>lock slot + 20</b>, a few seconds later. That block didn't exist yet when the lock was shown.</li>
-      <li><b>Draw.</b> sha256(block hash) → a number → divided by the number of locked players → the remainder picks the winner. (<a href="fair.js">fair.js</a>)</li>
-      <li><b>Chart.</b> The same block hash seeds the chart generator. Same hash → same chart, every time, on any computer. (<a href="generator.js">generator.js</a>)</li>
-      <li><b>Log.</b> Everything (every lock, block, chart, draw, redraw and Undo) is written to an append-only log that's published here after each show.</li>
+      <li><b>I press a button, it locks.</b> When I hit Draw or Next round, the game locks in who's in the draw (or which round it is) and puts the current Solana slot on stream.</li>
+      <li><b>A future block decides.</b> The result comes from the first Solana block at or after <b>that slot + 20</b>, a few seconds later. When the lock is on screen that block hasn't been made yet, so I can't know its hash.</li>
+      <li><b>Picking the player.</b> sha256(block hash) → a number → divided by the number of locked players → the remainder is the winner. (<a href="fair.js">fair.js</a>)</li>
+      <li><b>Making the chart.</b> The same block hash seeds the chart generator. Same hash → same chart, on any computer, every time. (<a href="generator.js">generator.js</a>)</li>
+      <li><b>Everything gets logged.</b> Every lock, block, chart, draw, redraw and even every Undo I press goes into a log I can't edit from the game. I upload it here after each show.</li>
     </ol>
-    <p class="muted" style="margin-bottom:0">This page runs the exact code from the stream (it checks the code fingerprint too) and asks Solana directly. Code fingerprint of this page: <b class="mono" id="fp">…</b></p>
+    <p class="muted" style="margin-bottom:0">This page runs the exact code from my stream (it checks the fingerprint too) and asks Solana directly. Code fingerprint: <b class="mono" id="fp">…</b></p>
   </div>
 
   <div class="box">
@@ -87,10 +87,10 @@
   </div>
 
   <div class="box note">
-    <div class="tag">what_you_still_trust</div>
-    <p style="margin:0">Being honest about it: who counts as "active" in a draw (typed in chat in the last 5 minutes) comes from the game's own chat log. The full list of locked players is published for every draw, so you can compare it with the chat on the VOD. Each lock is also shown on stream as it happens, so you can match the log against the VOD.</p>
+    <div class="tag">the_one_thing_you_still_trust</div>
+    <p style="margin:0">To be straight with you: whether someone counts as "active" for a draw (typed in chat in the last 5 minutes) comes from my game's chat log. That's why the full list of locked players is published for every draw, so you can compare it with the chat on the VOD. Every lock is also on stream as it happens.</p>
   </div>
-  <p class="muted mono">Prefer the command line? <code>node verify.js shows/&lt;show&gt;.json</code> (Node 18+, no installs).</p>
+  <p class="muted mono">Rather use the command line? <code>node verify.js shows/&lt;show&gt;.json</code> (Node 18+, no installs).</p>
 </div>
 
 <script src="fair.js"></script>
