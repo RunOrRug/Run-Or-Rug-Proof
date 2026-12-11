@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Run or Rug · proof</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root { --g: #00FF85; --r: #FF3B6B; --y: #FFD60A; --m: #6BFFB0; --dim: #3F8F66; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #000; color: #E8FFE9; font: 16px/1.5 'Space Grotesk', system-ui, sans-serif;
+    background-image: linear-gradient(rgba(0,255,133,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(0,255,133,.05) 1px, transparent 1px); background-size: 40px 40px; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 32px 20px 80px; }
+  .mono { font-family: 'Space Mono', monospace; }
+  .big { font-family: 'Archivo Black', sans-serif; text-transform: uppercase; }
+  .g { color: var(--g); } .r { color: var(--r); } .y { color: var(--y); } .m { color: var(--m); }
+  h1 { margin: 0; font-size: clamp(40px, 8vw, 72px); line-height: 1; }
+  .box { border: 2px solid var(--g); background: rgba(0,12,6,.9); padding: 20px 22px; margin-top: 22px; box-shadow: 0 0 24px rgba(0,255,133,.12); }
+  .box.bad { border-color: var(--r); box-shadow: 0 0 24px rgba(255,59,107,.18); }
+  .box.note { border-color: var(--y); }
+  .tag { font-family: 'Space Mono', monospace; color: var(--m); font-size: 14px; margin-bottom: 8px; }
+  .tag:before { content: "> "; }
+  button, .btn { font: 700 16px 'Space Mono', monospace; background: var(--g); color: #000; border: 0; padding: 10px 18px; cursor: pointer; }
+  button.alt { background: transparent; color: var(--g); border: 2px solid var(--g); }
+  button:disabled { opacity: .5; cursor: wait; }
+  input, select { font: 15px 'Space Mono', monospace; background: #000; color: #E8FFE9; border: 2px solid #1F5A3C; padding: 8px 10px; }
+  a { color: var(--g); }
+  ol.steps { padding-left: 22px; margin: 8px 0 0; } ol.steps li { margin: 6px 0; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .item { border-left: 3px solid var(--g); padding: 10px 14px; margin: 12px 0; background: rgba(0,255,133,.03); }
+  .item.bad { border-color: var(--r); background: rgba(255,59,107,.06); } .item.info { border-color: var(--y); }
+  .item h3 { margin: 0 0 6px; font-size: 18px; }
+  .chk { font: 14px/1.6 'Space Mono', monospace; }
+  .chk .ok:before { content: "✓ "; color: var(--g); } .chk .no:before { content: "✗ "; color: var(--r); } .chk .na:before { content: "· "; color: var(--y); }
+  .chk .no { color: #FF9BB0; }
+  details { margin-top: 6px; } summary { cursor: pointer; color: var(--m); font: 13px 'Space Mono', monospace; }
+  .pool { font: 13px 'Space Mono', monospace; columns: 3 220px; margin-top: 6px; }
+  .pool .win { color: #000; background: var(--g); }
+  .sum { font-size: 26px; }
+  svg { display: block; width: 100%; height: auto; margin-top: 8px; background: #010603; border: 1px solid #0C2A1A; }
+  .muted { color: var(--dim); font-size: 14px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="mono m">$ verify --show</div>
+  <h1 class="big"><span class="g">RUN</span> OR <span class="r">RUG</span> · PROOF</h1>
+  <p style="font-size:19px;max-width:760px">Every player and every chart on the show comes from the Solana blockchain. Nobody, the host included, can pick them or know them in advance. Don't take our word for it: check any show below.</p>
+
+  <div class="box">
+    <div class="tag">how_it_works</div>
+    <ol class="steps">
+      <li><b>Lock.</b> When the host presses a button, the game locks what's needed (the list of players in the draw, or the round) and shows the current Solana slot on stream.</li>
+      <li><b>Future block.</b> The result comes from the first Solana block at or after <b>lock slot + 20</b>, a few seconds later. That block didn't exist yet when the lock was shown.</li>
+      <li><b>Draw.</b> sha256(block hash) → a number → divided by the number of locked players → the remainder picks the winner. (<a href="fair.js">fair.js</a>)</li>
+      <li><b>Chart.</b> The same block hash seeds the chart generator. Same hash → same chart, every time, on any computer. (<a href="generator.js">generator.js</a>)</li>
+      <li><b>Log.</b> Everything (every lock, block, chart, draw, redraw and Undo) is written to an append-only log that's published here after each show.</li>
+    </ol>
+    <p class="muted" style="margin-bottom:0">This page runs the exact code from the stream (it checks the code fingerprint too) and asks Solana directly. Code fingerprint of this page: <b class="mono" id="fp">…</b></p>
+  </div>
+
+  <div class="box">
+    <div class="tag">pick_a_show</div>
+    <div class="row">
+      <select id="shows"><option value="">loading shows…</option></select>
+      <button id="go" onclick="runSelected()">Check everything</button>
+      <span class="muted">or</span>
+      <label class="btn alt" style="background:transparent;color:var(--g);border:2px solid var(--g);padding:8px 16px">load a log file<input type="file" accept=".json" id="file" style="display:none" onchange="runFile(this.files[0])"></label>
+    </div>
+    <div id="status" class="mono muted" style="margin-top:10px"></div>
+  </div>
+
+  <div id="summary"></div>
+  <div id="out"></div>
+
+  <div class="box note">
+    <div class="tag">check_one_chart_by_hand</div>
+    <p style="margin-top:0">Type the Solana slot from the stream (or a block hash), the round and its category, and see the chart it makes.</p>
+    <div class="row">
+      <input id="hSlot" placeholder="slot or block hash" size="28">
+      <input id="hRound" placeholder="round" size="5" value="1">
+      <select id="hTier"><option>Very volatile</option><option>Medium volatile</option><option>Low volatile</option><option>King of the Hill</option></select>
+      <button onclick="byHand()">Make the chart</button>
+    </div>
+    <div id="handOut"></div>
+  </div>
+
+  <div class="box note">
+    <div class="tag">what_you_still_trust</div>
+    <p style="margin:0">Being honest about it: who counts as "active" in a draw (typed in chat in the last 5 minutes) comes from the game's own chat log. The full list of locked players is published for every draw, so you can compare it with the chat on the VOD. Each lock is also shown on stream as it happens, so you can match the log against the VOD.</p>
+  </div>
+  <p class="muted mono">Prefer the command line? <code>node verify.js shows/&lt;show&gt;.json</code> (Node 18+, no installs).</p>
+</div>
+
+<script src="fair.js"></script>
+<script src="generator.js"></script>
+<script src="verify-core.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const params = new URLSearchParams(location.search);
+const RPC = params.get('rpc') || 'https://api.mainnet-beta.solana.com';
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const solscan = (slot) => `<a href="https://solscan.io/block/${slot}" target="_blank" rel="noopener">${Number(slot).toLocaleString('en-US')}</a>`;
+let codeFiles = {};
+
+// fingerprint this page's own copy of the code
+const fpReady = (async () => {
+  for (const f of ['fair.js', 'generator.js']) {
+    const b = new Uint8Array(await (await fetch(f, { cache: 'no-store' })).arrayBuffer());
+    codeFiles[f] = RRFair.sha256bytes(b);
+  }
+  $('fp').textContent = '#' + codeFiles['fair.js'].slice(0, 6) + '·' + codeFiles['generator.js'].slice(0, 6);
+})();
+
+// list shows: from ?log=…, or from the repo's shows/ folder on GitHub
+(async () => {
+  const sel = $('shows');
+  const opts = [];
+  if (params.get('log')) opts.push({ name: 'linked log', url: params.get('log') });
+  try {
+    const owner = location.hostname.split('.')[0], repo = location.pathname.split('/').filter(Boolean)[0];
+    if (location.hostname.endsWith('github.io') && repo) {
+      const list = await (await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/shows`)).json();
+      list.filter((f) => f.name.endsWith('.json')).sort((a, b) => b.name.localeCompare(a.name)).forEach((f) => opts.push({ name: f.name.replace('.json', ''), url: `shows/${f.name}` }));
+    }
+  } catch (e) {}
+  sel.innerHTML = opts.length ? opts.map((o) => `<option value="${esc(o.url)}">${esc(o.name)}</option>`).join('') : '<option value="">no shows found here yet: load a log file</option>';
+  if (params.get('log')) runSelected();
+})();
+
+function drawChart(c, color) {
+  const W = 900, H = 220, n = c.chart.length - 1, cut = c.cutoffIndex;
+  const lo = Math.min(...c.chart) * 0.9, hi = Math.max(...c.chart) * 1.05;
+  const x = (i) => (i / n * W).toFixed(1), y = (v) => (H - 10 - (v - lo) / (hi - lo) * (H - 20)).toFixed(1);
+  const pts = (a, b) => c.chart.slice(a, b + 1).map((v, i) => `${x(a + i)},${y(v)}`).join(' ');
+  return `<svg viewBox="0 0 ${W} ${H}"><polyline points="${pts(0, cut)}" fill="none" stroke="#E8FFE9" stroke-width="2"/>
+    <polyline points="${pts(cut, n)}" fill="none" stroke="${color}" stroke-width="3"/>
+    <line x1="${x(cut)}" x2="${x(cut)}" y1="0" y2="${H}" stroke="#3F8F66" stroke-dasharray="6 6"/>
+    <text x="${+x(cut) + 6}" y="18" fill="#3F8F66" font-size="13" font-family="Space Mono,monospace">CUT-OFF</text></svg>`;
+}
+
+function renderItem(it) {
+  const cls = it.checks.some((c) => c.ok === false) ? 'bad' : it.checks.every((c) => c.ok == null) ? 'info' : '';
+  let h = `<div class="item ${cls}"><h3>${it.ok ? '<span class="g">✓</span>' : '<span class="r">✗</span>'} ${esc(it.title)}</h3><div class="chk">`;
+  for (const c of it.checks) {
+    let t = esc(c.text);
+    if (it.event) t = t.replace(new RegExp(Number(it.event.slot).toLocaleString('en-US').replace(/,/g, ','), 'g'), solscan(it.event.slot));
+    h += `<div class="${c.ok === false ? 'no' : c.ok ? 'ok' : 'na'}">${t}</div>`;
+  }
+  h += '</div>';
+  if (it.chart) h += drawChart(it.chart, it.chart.mc24h > it.chart.cutoffMc ? '#00FF85' : '#FF3B6B');
+  if (it.draw) h += `<details><summary>the ${it.draw.pool.length} locked players (winner highlighted)</summary><div class="pool">${it.draw.pool.map((p, i) => `<div><span class="${i === it.draw.index ? 'win' : ''}">${i}: #${p.n} ${esc(p.kick)}</span></div>`).join('')}</div><div class="muted mono" style="margin-top:6px;word-break:break-all">sha256(hash) = ${it.draw.hex}</div></details>`;
+  if (it.final) h += `<details><summary>payments</summary><div class="pool">${(it.final.paid || []).map((p) => `<div>@${esc(p.kick)} ${'$' + Number(p.amount).toFixed(2)} · ${esc(p.reason)}</div>`).join('')}</div></details>`;
+  return h + '</div>';
+}
+
+async function run(log) {
+  await fpReady;
+  $('go').disabled = true; $('out').innerHTML = ''; $('summary').innerHTML = '';
+  let n = 0, bad = 0;
+  $('status').textContent = `checking ${log.show} against Solana…`;
+  try {
+    await RRVerify.verifyLog(log, { rpcUrl: RPC, codeFiles, onItem(it) {
+      n++; if (!it.ok) bad++;
+      $('out').insertAdjacentHTML('beforeend', renderItem(it));
+      $('status').textContent = `checking ${log.show} against Solana… ${n} done`;
+    } });
+    $('status').textContent = `${log.show} · exported ${log.exported ? log.exported.slice(0, 16).replace('T', ' ') + ' UTC' : ''}`;
+    $('summary').innerHTML = `<div class="box ${bad ? 'bad' : ''}"><div class="sum big ${bad ? 'r' : 'g'}">${bad ? `✗ ${bad} item${bad === 1 ? '' : 's'} did not check out` : '✓ everything checks out'}</div><div class="m">${bad ? 'see the red items below' : 'every chart and every pick in this show came from Solana blocks nobody could know in advance'}</div></div>`;
+  } catch (e) { $('status').textContent = 'error: ' + e.message; }
+  $('go').disabled = false;
+}
+async function runSelected() { const u = $('shows').value; if (!u) return; try { run(await (await fetch(u, { cache: 'no-store' })).json()); } catch (e) { $('status').textContent = 'could not load that log: ' + e.message; } }
+function runFile(f) { if (!f) return; f.text().then((t) => run(JSON.parse(t))).catch((e) => { $('status').textContent = 'not a valid log: ' + e.message; }); }
+
+async function byHand() {
+  const v = $('hSlot').value.trim(), round = Number($('hRound').value) || 1, tier = $('hTier').value;
+  $('handOut').innerHTML = '<p class="mono muted">asking Solana…</p>';
+  try {
+    let hash = v, slot = null;
+    if (/^\d+$/.test(v)) { const b = await RRVerify.firstBlock(RRVerify.makeRpc(RPC, fetch), Number(v)); hash = b.blockhash; slot = b.slot; }
+    const c = RRGenerator.generateCoin(tier, hash, round), ran = c.mc24h > c.cutoffMc;
+    $('handOut').innerHTML = `<div class="item"><h3>$${esc(c.ticker)} · <span class="${ran ? 'g' : 'r'}">${ran ? 'RAN' : 'RUGGED'}</span></h3><div class="chk">
+      ${slot != null ? `<div class="ok">block ${solscan(slot)} · hash ${esc(hash.slice(0, 12))}…</div>` : ''}
+      <div class="ok">cut-off $${c.cutoffMc.toLocaleString('en-US')} → 24h later $${c.mc24h.toLocaleString('en-US')}</div></div>${drawChart(c, ran ? '#00FF85' : '#FF3B6B')}</div>`;
+  } catch (e) { $('handOut').innerHTML = `<p class="mono r">${esc(e.message)}</p>`; }
+}
+</script>
+</body>
+</html>
