@@ -1,0 +1,235 @@
+{
+ "show": "show-2026-12-11-ms9x",
+ "exported": "2026-12-11T05:56:39.138Z",
+ "verify": null,
+ "code": {
+  "fair": "fair-1",
+  "generator": "gen-2",
+  "aheadSlots": 20,
+  "files": {
+   "fair.js": "6b31fdb73a88a8be4b8a6c45d6f0f258f6e4fa0e37377dcaebf11bcd10b819e6",
+   "generator.js": "723a1ad4099b0a5f60e00e2d4fbd481933f5d7e34ab8460a01997ea42ac9000c"
+  },
+  "short": "6b31fd·723a1a"
+ },
+ "events": [
+  {
+   "at": "2026-12-11T05:54:58.709Z",
+   "show": "show-2026-12-11-ms9x",
+   "type": "show-start",
+   "fair": "fair-1",
+   "generator": "gen-2",
+   "aheadSlots": 20,
+   "files": {
+    "fair.js": "6b31fdb73a88a8be4b8a6c45d6f0f258f6e4fa0e37377dcaebf11bcd10b819e6",
+    "generator.js": "723a1ad4099b0a5f60e00e2d4fbd481933f5d7e34ab8460a01997ea42ac9000c"
+   },
+   "short": "6b31fd·723a1a"
+  },
+  {
+   "at": "2026-12-11T05:55:03.031Z",
+   "show": "show-2026-12-11-ms9x",
+   "type": "chart-lock",
+   "round": 1,
+   "lockSlot": 480092318,
+   "targetSlot": 480092338,
+   "tier": "Very volatile"
+  },
+  {
+   "at": "2026-12-11T05:55:07.479Z",
+   "show": "show-2026-12-11-ms9x",
+   "type": "chart",
+   "round": 1,
+   "tier": "Very volatile",
+   "test": false,
+   "lockSlot": 480092318,
+   "targetSlot": 480092338,
+   "slot": 480092338,
+   "blockhash": "H55VHJAB621Qjg15rTrWz8ifbc5PSNPUwVqqZPqz21PZ",
+   "blockTime": 1796968506,
+   "attempt": 3,
+   "ticker": "MEMEMEME",
+   "cutoffMc": 21184,
+   "mc24h": 60806,
+   "answer": "RUN"
+  },
+  {
+   "at": "2026-12-11T05:56:25.659Z",
+   "show": "show-2026-12-11-ms9x",
+   "type": "draw-lock",
+   "round": 1,
+   "lockSlot": 480092703,
+   "targetSlot": 480092723,
+   "entriesTotal": 25,
+   "pool": [
+    {
+     "n": 1,
+     "kick": "apelord",
+     "pump": "apelord_pf"
+    },
+    {
+     "n": 2,
+     "kick": "curve_enjoyer",
+     "pump": "curve_enjoyer_pf"
+    },
+    {
+     "n": 3,
+     "kick": "solsurfer",
+     "pump": "solsurfer_pf"
+    },
+    {
+     "n": 4,
+     "kick": "moonboy",
+     "pump": "moonboy_pf"
+    },
+    {
+     "n": 5,
+     "kick": "bondingbro",
+     "pump": "bondingbro_pf"
+    },
+    {
+     "n": 6,
+     "kick": "diamondhands",
+     "pump": "diamondhands_pf"
+    },
+    {
+     "n": 7,
+     "kick": "graduate99",
+     "pump": "graduate99_pf"
+    },
+    {
+     "n": 8,
+     "kick": "kothhunter",
+     "pump": "kothhunter_pf"
+    },
+    {
+     "n": 9,
+     "kick": "chartwatcher",
+     "pump": "chartwatcher_pf"
+    },
+    {
+     "n": 10,
+     "kick": "sendooor",
+     "pump": "sendooor_pf"
+    },
+    {
+     "n": 11,
+     "kick": "trenchkid",
+     "pump": "trenchkid_pf"
+    },
+    {
+     "n": 12,
+     "kick": "bagholder",
+     "pump": "bagholder_pf"
+    },
+    {
+     "n": 13,
+     "kick": "rug_survivor",
+     "pump": "rug_survivor_pf"
+    },
+    {
+     "n": 14,
+     "kick": "sniper_sam",
+     "pump": "sniper_sam_pf"
+    },
+    {
+     "n": 15,
+     "kick": "dev_peeker",
+     "pump": "dev_peeker_pf"
+    },
+    {
+     "n": 16,
+     "kick": "paperhands",
+     "pump": "paperhands_pf"
+    },
+    {
+     "n": 17,
+     "kick": "exit_liq",
+     "pump": "exit_liq_pf"
+    },
+    {
+     "n": 18,
+     "kick": "fadeboy",
+     "pump": "fadeboy_pf"
+    },
+    {
+     "n": 19,
+     "kick": "mooncat",
+     "pump": "mooncat_pf"
+    },
+    {
+     "n": 20,
+     "kick": "solwhale",
+     "pump": "solwhale_pf"
+    },
+    {
+     "n": 21,
+     "kick": "pumpqueen",
+     "pump": "pumpqueen_pf"
+    },
+    {
+     "n": 22,
+     "kick": "degen_dan",
+     "pump": "degen_dan_pf"
+    },
+    {
+     "n": 23,
+     "kick": "liquidlarry",
+     "pump": "liquidlarry_pf"
+    },
+    {
+     "n": 24,
+     "kick": "candlekid",
+     "pump": "candlekid_pf"
+    },
+    {
+     "n": 25,
+     "kick": "bondbaron",
+     "pump": "bondbaron_pf"
+    }
+   ]
+  },
+  {
+   "at": "2026-12-11T05:56:30.089Z",
+   "show": "show-2026-12-11-ms9x",
+   "type": "draw",
+   "round": 1,
+   "test": false,
+   "lockSlot": 480092703,
+   "targetSlot": 480092723,
+   "slot": 480092723,
+   "blockhash": "9cTAwzaTnzZ1we5Jr8HkKuQXsftBeWz8PqU1gbcYwfVa",
+   "blockTime": 1796968589,
+   "poolSize": 25,
+   "sha256": "1185dec3852a469466e49299fe62528359036b807b59cbe8647b18fcb8f202d2",
+   "index": 0,
+   "entry": 1,
+   "kick": "apelord",
+   "pump": "apelord_pf"
+  },
+  {
+   "at": "2026-12-11T05:56:31.373Z",
+   "show": "show-2026-12-11-ms9x",
+   "type": "player",
+   "round": 1,
+   "kick": "apelord",
+   "pump": "apelord_pf"
+  },
+  {
+   "at": "2026-12-11T05:56:34.575Z",
+   "show": "show-2026-12-11-ms9x",
+   "type": "reveal",
+   "round": 1,
+   "call": "RUN",
+   "switched": false,
+   "lifeline": null,
+   "outcome": "RUN",
+   "playerWon": true,
+   "chatRight": false,
+   "votes": {
+    "run": 0,
+    "rug": 0
+   }
+  }
+ ]
+}
