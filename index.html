@@ -69,6 +69,9 @@
       <label class="btn alt" style="background:transparent;color:var(--g);border:2px solid var(--g);padding:8px 16px">load a log file<input type="file" accept=".json" id="file" style="display:none" onchange="runFile(this.files[0])"></label>
     </div>
     <div id="status" class="mono muted" style="margin-top:10px"></div>
+    <details style="margin-top:10px"><summary>use your own Solana server (optional)</summary>
+      <div class="row" style="margin-top:8px"><input id="ownRpc" size="46" placeholder="https://… your RPC address"><button class="alt" onclick="saveRpc()">Save</button></div>
+      <div class="muted">Only needed if the built-in servers are busy. Saved in your browser only.</div></details>
   </div>
 
   <div id="summary"></div>
@@ -93,13 +96,16 @@
   <p class="muted mono">Rather use the command line? <code>node verify.js shows/&lt;show&gt;.json</code> (Node 18+, no installs).</p>
 </div>
 
+<script src="config.js"></script>
 <script src="fair.js"></script>
 <script src="generator.js"></script>
 <script src="verify-core.js"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
-const RPC = params.get('rpc') || 'https://api.mainnet-beta.solana.com';
+// Solana servers to ask, in order (see config.js). Your own server (box below, or ?rpc=) goes first.
+const SAVED = (() => { try { return localStorage.getItem('rr_rpc') || ''; } catch (e) { return ''; } })();
+const RPC = [params.get('rpc'), SAVED, ...(window.RR_RPCS || []), 'https://solana-rpc.publicnode.com', 'https://api.mainnet-beta.solana.com'].filter((u, i, a) => u && a.indexOf(u) === i);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const solscan = (slot) => `<a href="https://solscan.io/block/${slot}" target="_blank" rel="noopener">${Number(slot).toLocaleString('en-US')}</a>`;
 let codeFiles = {};
@@ -166,11 +172,14 @@ async function run(log) {
       $('out').insertAdjacentHTML('beforeend', renderItem(it));
       $('status').textContent = `checking ${log.show} against Solana… ${n} done`;
     } });
-    $('status').textContent = `${log.show} · exported ${log.exported ? log.exported.slice(0, 16).replace('T', ' ') + ' UTC' : ''}`;
+    const used = RRVerify.verifyLog.rpc && RRVerify.verifyLog.rpc.used;
+    $('status').textContent = `${log.show} · exported ${log.exported ? log.exported.slice(0, 16).replace('T', ' ') + ' UTC' : ''}${used ? ' · Solana asked via ' + new URL(used).hostname : ''}`;
     $('summary').innerHTML = `<div class="box ${bad ? 'bad' : ''}"><div class="sum big ${bad ? 'r' : 'g'}">${bad ? `✗ ${bad} item${bad === 1 ? '' : 's'} did not check out` : '✓ everything checks out'}</div><div class="m">${bad ? 'see the red items below' : 'every chart and every pick in this show came from Solana blocks nobody could know in advance'}</div></div>`;
   } catch (e) { $('status').textContent = 'error: ' + e.message; }
   $('go').disabled = false;
 }
+function saveRpc() { try { localStorage.setItem('rr_rpc', $('ownRpc').value.trim()); } catch (e) {} location.reload(); }
+$('ownRpc').value = SAVED;
 async function runSelected() { const u = $('shows').value; if (!u) return; try { run(await (await fetch(u, { cache: 'no-store' })).json()); } catch (e) { $('status').textContent = 'could not load that log: ' + e.message; } }
 function runFile(f) { if (!f) return; f.text().then((t) => run(JSON.parse(t))).catch((e) => { $('status').textContent = 'not a valid log: ' + e.message; }); }
 

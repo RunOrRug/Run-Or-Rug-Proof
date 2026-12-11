@@ -14,26 +14,43 @@
   const fair = node ? require('./fair') : root.RRFair;
   const gen = node ? require('./generator') : root.RRGenerator;
 
-  function makeRpc(url, fetchFn) {
-    let last = 0, id = 0;
-    return async function rpc(method, params) {
-      for (let tries = 0; tries < 5; tries++) {
-        const wait = Math.max(0, last + 180 - Date.now()); // stay under public RPC rate limits
-        if (wait) await new Promise((r) => setTimeout(r, wait));
-        last = Date.now();
-        try {
-          const res = await fetchFn(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: ++id, method, params }) });
-          if (res.status === 429) { await new Promise((r) => setTimeout(r, 1500 * (tries + 1))); continue; }
-          const j = await res.json();
-          if (j.error) throw Object.assign(new Error(j.error.message), { code: j.error.code });
-          return j.result;
-        } catch (e) {
-          if (e.code) throw e;
-          if (tries === 4) throw e;
-          await new Promise((r) => setTimeout(r, 800 * (tries + 1)));
+  // urls: one Solana RPC address or a list. If one refuses (some block requests from websites) or is down,
+  // the next one is tried, and the one that works is kept. rpc.used says which one answered.
+  function makeRpc(urls, fetchFn) {
+    const list = (Array.isArray(urls) ? urls : [urls]).filter(Boolean);
+    let at = 0, last = 0, id = 0;
+    const rpc = async function (method, params) {
+      let lastErr;
+      while (at < list.length) {
+        const url = list[at];
+        for (let tries = 0; tries < 3; tries++) {
+          const wait = Math.max(0, last + 180 - Date.now()); // stay under public rate limits
+          if (wait) await new Promise((r) => setTimeout(r, wait));
+          last = Date.now();
+          try {
+            const res = await fetchFn(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: ++id, method, params }) });
+            if (res.status === 429) { await new Promise((r) => setTimeout(r, 1500 * (tries + 1))); continue; }
+            let j; try { j = await res.json(); } catch { throw new Error(`HTTP ${res.status}`); }
+            if (j.error) {
+              // real Solana answers (negative codes, e.g. a skipped slot) are returned as errors; anything else means "this server won't help"
+              if (typeof j.error.code === 'number' && j.error.code < 0) throw Object.assign(new Error(j.error.message), { solana: true });
+              throw new Error(j.error.message || `HTTP ${res.status}`);
+            }
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            rpc.used = url;
+            return j.result;
+          } catch (e) {
+            if (e.solana) throw e;
+            lastErr = e;
+            if (/forbidden|denied|unauthori|not available|403|401/i.test(e.message)) break; // refused: go to the next server
+            await new Promise((r) => setTimeout(r, 600 * (tries + 1)));
+          }
         }
+        at++; // this server didn't work, try the next
       }
+      throw new Error(`no Solana server answered (${lastErr ? lastErr.message : 'none set'})`);
     };
+    return rpc;
   }
 
   // the first block at or after targetSlot, as Solana itself reports it
@@ -48,6 +65,7 @@
   // onItem(item) is called for every result: { round, kind, title, checks: [{ ok, text }], chart?, draw? }
   async function verifyLog(log, { rpcUrl, fetchFn, codeFiles, onItem }) {
     const rpc = makeRpc(rpcUrl, fetchFn || fetch);
+    verifyLog.rpc = rpc;
     const emit = (it) => { it.ok = it.checks.every((c) => c.ok !== false); if (onItem) onItem(it); return it; };
     const items = [];
     const ev = log.events || [];
